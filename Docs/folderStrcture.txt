@@ -1,0 +1,21 @@
+Gokwik_Assignment/
+├── src/
+│   ├── app.ts
+│   ├── server.ts
+│   ├── routes/
+│   │   └── classify.ts
+│   ├── services/
+│   │   └── llm.service.ts
+│   ├── schemas/
+│   │   └── classify.schema.ts
+│   └── middleware/
+│       └── errorHandler.ts
+├── tests/
+│   └── classify.test.ts
+├── .env
+├── .env.example
+├── .gitignore
+├── package.json
+├── tsconfig.json
+├── README.md
+└── NOTES.md

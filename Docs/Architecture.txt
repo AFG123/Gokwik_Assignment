@@ -1,0 +1,6 @@
+1.Customer message -> POST /classify
+2. validate request using Zod (Invalid input -> 400 or 402)
+3. LLM Service --> structured response, timout handling, retry once
+4. Zod --> Validate LLM response using Zod (Invalid Output 502)
+5. Enforcing business rules -> Determine needs_human in backend code 
+6. Return JSON response 200 OK

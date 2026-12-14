@@ -1,0 +1,6 @@
+Node.js + TypeScript --> Backend
+Express	 --> REST API
+Zod	--> Input and LLM output validation
+LLM SDK	--> Communicating with the AI model
+Vitest + Supertest --> Automated testing
+dotenv --> Environment variables

@@ -1,0 +1,6 @@
+Successful classification --> 200
+Invalid Request --> 400 or 422 
+LLM Failure or invalid Output --> 502
+LLM timeout --> 504
+
+Every error must follow consistent or same JSON structure

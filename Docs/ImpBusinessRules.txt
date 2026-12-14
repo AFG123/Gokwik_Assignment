@@ -1,0 +1,18 @@
+1.Message must contain 1–2,000 characters after trimming.
+2.Category must belong to the seven allowed categories.
+3.Confidence must be between 0 and 1.
+4.Order ID must be a string or null.
+5.needs_human must be enforced in backend code.
+6.LLM output must be validated before returning it.
+7.LLM requests must have a timeout and retry once on failure.
+
+
+Allowed Category values(exactly these):
+--------------------------------------
+ORDER_STATUS -> where is my order, delivery delays
+CANCELLATION -> wants to cancel an order
+RETURN_REFUND -> Return, exchange, refund
+ADDRESS_CHANGE -> change delivery address or phone 
+PAYMENT_ISSUE -> payment failed, charged twice, COD or UPI problems
+PRODUCT_QUERY -> Questions about a product before or after buying
+OTHER -> Anything else
