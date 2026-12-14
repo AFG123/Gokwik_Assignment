@@ -1,9 +1,11 @@
 import { Router } from "express";
 import { requestSchema } from "../schemas/classify.schema.js";
 
+import { classifyMessage } from "../services/llm.service.js";
+
 export const classifyRouter = Router();
 
-classifyRouter.post("/classify", (req, res) => {
+classifyRouter.post("/classify", async (req, res) => {
   const result = requestSchema.safeParse(req.body);
   if (!result.success) {
     const message = result.error.issues[0].path[0] === "merchant_id"
@@ -13,6 +15,9 @@ classifyRouter.post("/classify", (req, res) => {
     return;
   }
 
-  // The classification service is added in the next milestone.
-  res.status(501).json({ error: { code: "NOT_IMPLEMENTED", message: "Classification is not implemented yet" } });
+  const classification = await classifyMessage(result.data.message);
+  res.json({
+    ...classification,
+    needs_human: classification.confidence < 0.6 || classification.category === "OTHER",
+  });
 });

@@ -1,4 +1,5 @@
-import OpenAI, { APIConnectionTimeoutError } from "openai";
+import OpenAI, { APIError, APIConnectionTimeoutError } from "openai";
+import { ZodError } from "zod";
 import { categories, classificationSchema } from "../schemas/classify.schema.js";
 
 const instructions = [
@@ -12,11 +13,13 @@ const instructions = [
   "Copy the order identifier without its leading #, or return null when absent.",
 ].join(" ");
 
+class ConfigurationError extends Error {}
+
 let client: OpenAI | undefined;
 
 async function requestClassification(message: string) {
   const model = process.env.OPENAI_MODEL;
-  if (!model) throw new Error("Missing model configuration");
+  if (!model || !process.env.OPENAI_API_KEY) throw new ConfigurationError();
   client ??= new OpenAI({ timeout: 10_000, maxRetries: 0 });
   const response = await client.chat.completions.create({
     model,
@@ -46,8 +49,20 @@ export async function classifyMessage(message: string, request = requestClassifi
       return classificationSchema.parse(JSON.parse(content));
     } catch (error) {
       if (attempt === 1) {
+        if (error instanceof APIError) {
+          const knownCodes = ["invalid_api_key", "insufficient_quota", "rate_limit_exceeded", "model_not_found", "unsupported_parameter"];
+          const code = knownCodes.includes(error.code ?? "") ? error.code : "unspecified";
+          console.warn("Classification failed: OpenAI status=%s code=%s", error.status ?? "connection_error", code);
+        } else if (error instanceof ConfigurationError) {
+          console.warn("Classification failed: missing OPENAI_API_KEY or OPENAI_MODEL");
+        } else if (error instanceof SyntaxError || error instanceof ZodError) {
+          console.warn("Classification failed: invalid model output");
+        } else {
+          console.warn("Classification failed: incomplete response or unexpected provider error");
+        }
         throw new ClassificationError(error instanceof APIConnectionTimeoutError ? "LLM_TIMEOUT" : "LLM_FAILURE");
       }
     }
   }
 }
+
